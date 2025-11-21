@@ -81,6 +81,20 @@ export class LoggingContentGenerator implements ContentGenerator {
 
     const genConfig = this.config.getContentGeneratorConfig();
 
+    if (genConfig?.apiEndpoint) {
+      try {
+        const url = new URL(genConfig.apiEndpoint);
+        const port = url.port
+          ? parseInt(url.port, 10)
+          : url.protocol === 'https:'
+            ? 443
+            : 80;
+        return { address: url.hostname, port };
+      } catch (_err) {
+        return { address: 'unknown', port: 0 };
+      }
+    }
+
     // Case 2: Using an API key for Vertex AI.
     if (genConfig?.vertexai) {
       const location = process.env['GOOGLE_CLOUD_LOCATION'];

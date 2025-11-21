@@ -64,6 +64,8 @@ const MIGRATION_MAP: Record<string, string> = {
   allowMCPServers: 'mcp.allowed',
   autoAccept: 'tools.autoAccept',
   autoConfigureMaxOldSpaceSize: 'advanced.autoConfigureMemory',
+  apiEndpoint: 'api.endpoint',
+  apiKeyHeader: 'api.keyHeader',
   bugCommand: 'advanced.bugCommand',
   chatCompression: 'model.compressionThreshold',
   checkpointing: 'general.checkpointing',

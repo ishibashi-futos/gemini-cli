@@ -460,6 +460,16 @@ the `excludedProjectEnvVars` setting in your `settings.json` file.
   - **Crucial for operation.** The CLI will not function without it.
   - Set this in your shell profile (e.g., `~/.bashrc`, `~/.zshrc`) or an `.env`
     file.
+- **`GEMINI_API_ENDPOINT`**:
+  - Optional override for the Gemini API base URL, useful when routing through a
+    corporate proxy (for example `https://api.my-company.com/models/`).
+  - Can also be set via `api.endpoint` in `settings.json` or the
+    `--api-endpoint` CLI flag.
+- **`GEMINI_API_KEY_HEADER`**:
+  - Optional override for the HTTP header used to send the API key when a custom
+    endpoint requires a different header name (default: `x-goog-api-key`).
+  - Can also be set via `api.keyHeader` in `settings.json` or the
+    `--api-key-header` CLI flag.
 - **`GEMINI_MODEL`**:
   - Specifies the default Gemini model to use.
   - Overrides the hardcoded default

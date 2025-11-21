@@ -15,6 +15,7 @@ import {
   AuthType,
   createContentGenerator,
   createContentGeneratorConfig,
+  DEFAULT_API_KEY_HEADER,
 } from '../core/contentGenerator.js';
 import { PromptRegistry } from '../prompts/prompt-registry.js';
 import { ToolRegistry } from '../tools/tool-registry.js';
@@ -249,6 +250,8 @@ export interface ConfigParameters {
   };
   checkpointing?: boolean;
   proxy?: string;
+  apiEndpoint?: string;
+  apiKeyHeader?: string;
   cwd: string;
   fileDiscoveryService?: FileDiscoveryService;
   includeDirectories?: string[];
@@ -355,6 +358,8 @@ export class Config {
   private gitService: GitService | undefined = undefined;
   private readonly checkpointing: boolean;
   private readonly proxy: string | undefined;
+  private readonly apiEndpoint: string | undefined;
+  private readonly apiKeyHeader: string;
   private readonly cwd: string;
   private readonly bugCommand: BugCommandSettings | undefined;
   private model: string;
@@ -476,6 +481,8 @@ export class Config {
     };
     this.checkpointing = params.checkpointing ?? false;
     this.proxy = params.proxy;
+    this.apiEndpoint = params.apiEndpoint?.trim() || undefined;
+    this.apiKeyHeader = params.apiKeyHeader?.trim() || DEFAULT_API_KEY_HEADER;
     this.cwd = params.cwd ?? process.cwd();
     this.fileDiscoveryService = params.fileDiscoveryService ?? null;
     this.bugCommand = params.bugCommand;
@@ -1078,6 +1085,14 @@ export class Config {
 
   getProxy(): string | undefined {
     return this.proxy;
+  }
+
+  getApiEndpoint(): string | undefined {
+    return this.apiEndpoint;
+  }
+
+  getApiKeyHeader(): string {
+    return this.apiKeyHeader || DEFAULT_API_KEY_HEADER;
   }
 
   getWorkingDir(): string {

@@ -638,6 +638,38 @@ const SETTINGS_SCHEMA = {
     showInDialog: false,
     ref: 'TelemetrySettings',
   },
+  api: {
+    type: 'object',
+    label: 'API',
+    category: 'Advanced',
+    requiresRestart: true,
+    default: {},
+    description:
+      'Overrides for Gemini API access, useful when routing through a proxy.',
+    showInDialog: false,
+    properties: {
+      endpoint: {
+        type: 'string',
+        label: 'API Endpoint',
+        category: 'Advanced',
+        requiresRestart: true,
+        default: undefined as string | undefined,
+        description:
+          'Base URL to use for Gemini API requests (for example https://api.my-company.com/models/).',
+        showInDialog: false,
+      },
+      keyHeader: {
+        type: 'string',
+        label: 'API Key Header',
+        category: 'Advanced',
+        requiresRestart: true,
+        default: undefined as string | undefined,
+        description:
+          'HTTP header name to carry the API key when calling the Gemini API.',
+        showInDialog: false,
+      },
+    },
+  },
 
   model: {
     type: 'object',

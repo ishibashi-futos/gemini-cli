@@ -20,6 +20,7 @@ import {
   DEFAULT_GEMINI_EMBEDDING_MODEL,
   DEFAULT_FILE_FILTERING_OPTIONS,
   DEFAULT_MEMORY_FILE_FILTERING_OPTIONS,
+  DEFAULT_API_KEY_HEADER,
   FileDiscoveryService,
   WRITE_FILE_TOOL_NAME,
   SHELL_TOOL_NAMES,
@@ -73,6 +74,8 @@ export interface CliArgs {
   outputFormat: string | undefined;
   fakeResponses: string | undefined;
   recordResponses: string | undefined;
+  apiEndpoint?: string | undefined;
+  apiKeyHeader?: string | undefined;
 }
 
 export async function parseArguments(settings: Settings): Promise<CliArgs> {
@@ -114,6 +117,18 @@ export async function parseArguments(settings: Settings): Promise<CliArgs> {
           nargs: 1,
           description:
             'Execute the provided prompt and continue in interactive mode',
+        })
+        .option('api-endpoint', {
+          type: 'string',
+          nargs: 1,
+          description:
+            'Override the base URL used for Gemini API requests (for example https://api.my-company.com/models/).',
+        })
+        .option('api-key-header', {
+          type: 'string',
+          nargs: 1,
+          description:
+            'Override the HTTP header used to send the API key (default: x-goog-api-key).',
         })
         .option('sandbox', {
           alias: 's',
@@ -396,6 +411,13 @@ export async function loadCliConfig(
   argv: CliArgs,
   cwd: string = process.cwd(),
 ): Promise<Config> {
+  const normalize = (value: string | undefined): string | undefined => {
+    if (value === undefined) {
+      return undefined;
+    }
+    const trimmed = value.trim();
+    return trimmed === '' ? undefined : trimmed;
+  };
   const debugMode = isDebugMode(argv);
 
   if (argv.sandbox) {
@@ -435,6 +457,27 @@ export async function loadCliConfig(
   const includeDirectories = (settings.context?.includeDirectories || [])
     .map(resolvePath)
     .concat((argv.includeDirectories || []).map(resolvePath));
+
+  const settingsApiEndpoint = normalize(
+    settings.api?.endpoint ||
+      (settings as { apiEndpoint?: string }).apiEndpoint,
+  );
+  const settingsApiKeyHeader = normalize(
+    settings.api?.keyHeader ||
+      (settings as { apiKeyHeader?: string }).apiKeyHeader,
+  );
+
+  const apiEndpoint = normalize(
+    argv.apiEndpoint ??
+      process.env['GEMINI_API_ENDPOINT'] ??
+      settingsApiEndpoint,
+  );
+  const apiKeyHeader =
+    normalize(
+      argv.apiKeyHeader ??
+        process.env['GEMINI_API_KEY_HEADER'] ??
+        settingsApiKeyHeader,
+    ) ?? DEFAULT_API_KEY_HEADER;
 
   const extensionManager = new ExtensionManager({
     settings,
@@ -641,6 +684,8 @@ export async function loadCliConfig(
       process.env['https_proxy'] ||
       process.env['HTTP_PROXY'] ||
       process.env['http_proxy'],
+    apiEndpoint,
+    apiKeyHeader,
     cwd,
     fileDiscoveryService: fileService,
     bugCommand: settings.advanced?.bugCommand,

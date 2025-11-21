@@ -387,6 +387,28 @@
       "markdownDescription": "Telemetry configuration.\n\n- Category: `Advanced`\n- Requires restart: `yes`",
       "$ref": "#/$defs/TelemetrySettings"
     },
+    "api": {
+      "title": "API",
+      "description": "Overrides for Gemini API access, useful when routing through a proxy.",
+      "markdownDescription": "Overrides for Gemini API access, useful when routing through a proxy.\n\n- Category: `Advanced`\n- Requires restart: `yes`\n- Default: `{}`",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "title": "API Endpoint",
+          "description": "Base URL to use for Gemini API requests (for example https://api.my-company.com/models/).",
+          "markdownDescription": "Base URL to use for Gemini API requests (for example https://api.my-company.com/models/).\n\n- Category: `Advanced`\n- Requires restart: `yes`",
+          "type": "string"
+        },
+        "keyHeader": {
+          "title": "API Key Header",
+          "description": "HTTP header name to carry the API key when calling the Gemini API.",
+          "markdownDescription": "HTTP header name to carry the API key when calling the Gemini API.\n\n- Category: `Advanced`\n- Requires restart: `yes`",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "model": {
       "title": "Model",
       "description": "Settings related to the generative model.",

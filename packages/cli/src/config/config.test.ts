@@ -1597,6 +1597,72 @@ describe('loadCliConfig compressionThreshold', () => {
   });
 });
 
+describe('loadCliConfig api endpoint and header', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.mocked(os.homedir).mockReturnValue('/mock/home/user');
+    vi.stubEnv('GEMINI_API_KEY', 'test-api-key');
+    vi.spyOn(ExtensionManager.prototype, 'getExtensions').mockReturnValue([]);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it('should read endpoint and header from settings when env and cli are absent', async () => {
+    process.argv = ['node', 'script.js'];
+    const argv = await parseArguments({} as Settings);
+    const settings: Settings = {
+      api: { endpoint: 'https://settings.example.com/', keyHeader: 'api-key' },
+    };
+    const config = await loadCliConfig(settings, 'test-session', argv);
+    expect(config.getApiEndpoint()).toBe('https://settings.example.com/');
+    expect(config.getApiKeyHeader()).toBe('api-key');
+  });
+
+  it('should prioritize environment variables over settings', async () => {
+    vi.stubEnv('GEMINI_API_ENDPOINT', 'https://env.example.com/');
+    vi.stubEnv('GEMINI_API_KEY_HEADER', 'env-key');
+    process.argv = ['node', 'script.js'];
+    const argv = await parseArguments({} as Settings);
+    const settings: Settings = {
+      api: { endpoint: 'https://settings.example.com/', keyHeader: 'api-key' },
+    };
+    const config = await loadCliConfig(settings, 'test-session', argv);
+    expect(config.getApiEndpoint()).toBe('https://env.example.com/');
+    expect(config.getApiKeyHeader()).toBe('env-key');
+  });
+
+  it('should prioritize CLI flags over environment variables and settings', async () => {
+    vi.stubEnv('GEMINI_API_ENDPOINT', 'https://env.example.com/');
+    vi.stubEnv('GEMINI_API_KEY_HEADER', 'env-key');
+    process.argv = [
+      'node',
+      'script.js',
+      '--api-endpoint',
+      'https://cli.example.com/',
+      '--api-key-header',
+      'cli-key',
+    ];
+    const argv = await parseArguments({} as Settings);
+    const settings: Settings = {
+      api: { endpoint: 'https://settings.example.com/', keyHeader: 'api-key' },
+    };
+    const config = await loadCliConfig(settings, 'test-session', argv);
+    expect(config.getApiEndpoint()).toBe('https://cli.example.com/');
+    expect(config.getApiKeyHeader()).toBe('cli-key');
+  });
+
+  it('should default header name when nothing is configured', async () => {
+    process.argv = ['node', 'script.js'];
+    const argv = await parseArguments({} as Settings);
+    const config = await loadCliConfig({}, 'test-session', argv);
+    expect(config.getApiEndpoint()).toBeUndefined();
+    expect(config.getApiKeyHeader()).toBe('x-goog-api-key');
+  });
+});
+
 describe('loadCliConfig useRipgrep', () => {
   beforeEach(() => {
     vi.resetAllMocks();

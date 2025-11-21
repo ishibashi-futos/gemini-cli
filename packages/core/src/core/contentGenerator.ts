@@ -52,11 +52,15 @@ export enum AuthType {
   COMPUTE_ADC = 'compute-default-credentials',
 }
 
+export const DEFAULT_API_KEY_HEADER = 'x-goog-api-key';
+
 export type ContentGeneratorConfig = {
   apiKey?: string;
   vertexai?: boolean;
   authType?: AuthType;
   proxy?: string;
+  apiEndpoint?: string;
+  apiKeyHeader?: string;
 };
 
 export async function createContentGeneratorConfig(
@@ -75,6 +79,8 @@ export async function createContentGeneratorConfig(
   const contentGeneratorConfig: ContentGeneratorConfig = {
     authType,
     proxy: config?.getProxy(),
+    apiEndpoint: config?.getApiEndpoint?.(),
+    apiKeyHeader: config?.getApiKeyHeader?.(),
   };
 
   // If we are using Google auth or we are in Cloud Shell, there is nothing else to validate for now
@@ -119,6 +125,10 @@ export async function createContentGenerator(
     const baseHeaders: Record<string, string> = {
       'User-Agent': userAgent,
     };
+    const apiKeyHeader =
+      config.apiKeyHeader && config.apiKeyHeader.trim() !== ''
+        ? config.apiKeyHeader
+        : DEFAULT_API_KEY_HEADER;
     if (
       config.authType === AuthType.LOGIN_WITH_GOOGLE ||
       config.authType === AuthType.COMPUTE_ADC
@@ -148,13 +158,24 @@ export async function createContentGenerator(
           'x-gemini-api-privileged-user-id': `${installationId}`,
         };
       }
+      if (
+        config.apiKey &&
+        apiKeyHeader !== DEFAULT_API_KEY_HEADER &&
+        apiKeyHeader.trim() !== ''
+      ) {
+        headers = { ...headers, [apiKeyHeader]: config.apiKey };
+      }
       const httpOptions = { headers };
 
-      const googleGenAI = new GoogleGenAI({
+      const googleGenAIOptions = {
         apiKey: config.apiKey === '' ? undefined : config.apiKey,
         vertexai: config.vertexai,
         httpOptions,
-      });
+        baseUrl: config.apiEndpoint,
+        apiKeyHeader,
+      } as ConstructorParameters<typeof GoogleGenAI>[0];
+
+      const googleGenAI = new GoogleGenAI(googleGenAIOptions);
       return new LoggingContentGenerator(googleGenAI.models, gcConfig);
     }
     throw new Error(

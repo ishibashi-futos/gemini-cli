@@ -284,6 +284,20 @@ their corresponding top-level category object in your `settings.json` file.
   - **Default:** `true`
   - **Requires restart:** Yes
 
+#### `api`
+
+- **`api.endpoint`** (string):
+  - **Description:** Base URL to use for Gemini API requests (for example
+    https://api.my-company.com/models/).
+  - **Default:** `undefined`
+  - **Requires restart:** Yes
+
+- **`api.keyHeader`** (string):
+  - **Description:** HTTP header name to carry the API key when calling the
+    Gemini API.
+  - **Default:** `undefined`
+  - **Requires restart:** Yes
+
 #### `model`
 
 - **`model.name`** (string):

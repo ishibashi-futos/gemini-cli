@@ -117,16 +117,19 @@ describe('createContentGenerator', () => {
       },
       mockConfig,
     );
-    expect(GoogleGenAI).toHaveBeenCalledWith({
-      apiKey: 'test-api-key',
-      vertexai: undefined,
-      httpOptions: {
-        headers: {
-          'User-Agent': expect.any(String),
-          'x-gemini-api-privileged-user-id': expect.any(String),
+    expect(GoogleGenAI).toHaveBeenCalledWith(
+      expect.objectContaining({
+        apiKey: 'test-api-key',
+        apiKeyHeader: 'x-goog-api-key',
+        vertexai: undefined,
+        httpOptions: {
+          headers: expect.objectContaining({
+            'User-Agent': expect.any(String),
+            'x-gemini-api-privileged-user-id': expect.any(String),
+          }),
         },
-      },
-    });
+      }),
+    );
     expect(generator).toEqual(
       new LoggingContentGenerator(
         (mockGenerator as GoogleGenAI).models,
@@ -150,15 +153,57 @@ describe('createContentGenerator', () => {
       },
       mockConfig,
     );
-    expect(GoogleGenAI).toHaveBeenCalledWith({
-      apiKey: 'test-api-key',
-      vertexai: undefined,
-      httpOptions: {
-        headers: {
-          'User-Agent': expect.any(String),
+    expect(GoogleGenAI).toHaveBeenCalledWith(
+      expect.objectContaining({
+        apiKey: 'test-api-key',
+        apiKeyHeader: 'x-goog-api-key',
+        vertexai: undefined,
+        httpOptions: {
+          headers: expect.objectContaining({
+            'User-Agent': expect.any(String),
+          }),
         },
+      }),
+    );
+    expect(generator).toEqual(
+      new LoggingContentGenerator(
+        (mockGenerator as GoogleGenAI).models,
+        mockConfig,
+      ),
+    );
+  });
+
+  it('should pass custom api endpoint and header to GoogleGenAI', async () => {
+    const mockConfig = {
+      getUsageStatisticsEnabled: () => false,
+    } as unknown as Config;
+    const mockGenerator = {
+      models: {},
+    } as unknown as GoogleGenAI;
+    vi.mocked(GoogleGenAI).mockImplementation(() => mockGenerator as never);
+
+    const generator = await createContentGenerator(
+      {
+        apiKey: 'test-api-key',
+        authType: AuthType.USE_GEMINI,
+        apiEndpoint: 'https://api.example.com/models/',
+        apiKeyHeader: 'api-key',
       },
-    });
+      mockConfig,
+    );
+
+    expect(GoogleGenAI).toHaveBeenCalledWith(
+      expect.objectContaining({
+        apiKey: 'test-api-key',
+        apiKeyHeader: 'api-key',
+        baseUrl: 'https://api.example.com/models/',
+        httpOptions: {
+          headers: expect.objectContaining({
+            'User-Agent': expect.any(String),
+          }),
+        },
+      }),
+    );
     expect(generator).toEqual(
       new LoggingContentGenerator(
         (mockGenerator as GoogleGenAI).models,
@@ -184,6 +229,27 @@ describe('createContentGeneratorConfig', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+  });
+
+  it('should include api endpoint and header from config', async () => {
+    const configWithApi = {
+      getModel: vi.fn(),
+      setModel: vi.fn(),
+      flashFallbackHandler: vi.fn(),
+      getProxy: vi.fn(),
+      getApiEndpoint: vi.fn().mockReturnValue('https://proxy.example.com/'),
+      getApiKeyHeader: vi.fn().mockReturnValue('api-key'),
+    } as unknown as Config;
+
+    vi.stubEnv('GEMINI_API_KEY', 'env-gemini-key');
+
+    const result = await createContentGeneratorConfig(
+      configWithApi,
+      AuthType.USE_GEMINI,
+    );
+
+    expect(result.apiEndpoint).toBe('https://proxy.example.com/');
+    expect(result.apiKeyHeader).toBe('api-key');
   });
 
   it('should configure for Gemini using GEMINI_API_KEY when set', async () => {

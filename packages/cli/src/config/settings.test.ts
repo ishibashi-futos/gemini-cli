@@ -350,6 +350,29 @@ describe('Settings Loading and Merging', () => {
       });
     });
 
+    it('should migrate apiEndpoint and apiKeyHeader into api settings section', () => {
+      (mockFsExistsSync as Mock).mockImplementation(
+        (p: fs.PathLike) => p === USER_SETTINGS_PATH,
+      );
+      const legacySettingsContent = {
+        apiEndpoint: 'https://legacy.example.com/',
+        apiKeyHeader: 'legacy-header',
+      };
+
+      (fs.readFileSync as Mock).mockImplementation(
+        (p: fs.PathOrFileDescriptor) => {
+          if (p === USER_SETTINGS_PATH)
+            return JSON.stringify(legacySettingsContent);
+          return '{}';
+        },
+      );
+
+      const settings = loadSettings(MOCK_WORKSPACE_DIR);
+
+      expect(settings.merged.api?.endpoint).toBe('https://legacy.example.com/');
+      expect(settings.merged.api?.keyHeader).toBe('legacy-header');
+    });
+
     it('should rewrite allowedTools to tools.allowed during migration', () => {
       (mockFsExistsSync as Mock).mockImplementation(
         (p: fs.PathLike) => p === USER_SETTINGS_PATH,
